@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VG Income Tax Calculator · YA 2026</title>
+<meta name="claude:search" content="Malaysian personal income tax calculator for resident employees, Year of Assessment 2026. Enter salary, bonus and EPF rate, tick the tax reliefs you claim, and see chargeable income, tax payable, effective rate and which reliefs still have room. Clean white, orange and black mobile layout in Chinese with English terms.">
+<style>
+:root{--o:#FD5903;--k:#111;--g:#6b6b6b;--l:#eee;--bg:#fff;--s:#faf7f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--k);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif;padding-bottom:96px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.w{max-width:560px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 8px}
+.tag{display:inline-block;font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--o)}
+h1{font-size:26px;line-height:1.2;margin:6px 0 4px}
+.sub{color:var(--g);font-size:13px;margin:0}
+.card{border:1px solid var(--l);border-radius:16px;padding:16px;margin:14px 0;background:#fff}
+.card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.n{background:var(--k);color:#fff;width:22px;height:22px;border-radius:50%;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--l)}
+.f:first-of-type{border-top:0}
+.f label{flex:1;font-size:14px}
+.f label small{display:block;color:var(--g);font-size:11.5px}
+.f input[type=number],.f select{width:116px;padding:9px 10px;border:1px solid #ddd;border-radius:10px;font:inherit;text-align:right;background:#fff}
+.f input:focus,.f select:focus{outline:2px solid var(--o);border-color:var(--o)}
+.f input[type=checkbox]{width:22px;height:22px;accent-color:var(--o)}
+.auto{font-weight:700;white-space:nowrap}
+.hint{font-size:12px;color:var(--g);margin:8px 0 0}
+.warn{background:#fff4ec;border-left:3px solid var(--o);padding:10px 12px;border-radius:8px;font-size:13px;margin-top:10px}
+.big{background:var(--k);color:#fff;border-radius:18px;padding:20px;margin:14px 0}
+.big .lb{font-size:12px;opacity:.7;letter-spacing:.08em}
+.big .num{font-size:40px;font-weight:800;line-height:1.1;color:var(--o);margin:4px 0}
+.big .row{display:flex;gap:18px;margin-top:10px;font-size:13px;flex-wrap:wrap}
+.big .row b{display:block;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 0;border-top:1px solid var(--l)}
+tr:first-child td{border-top:0}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub-r td{color:var(--g);font-size:13px;padding-left:12px}
+.tot td{font-weight:800;border-top:2px solid var(--k)}
+.org td{color:var(--o);font-weight:700}
+details summary{cursor:pointer;font-weight:600;font-size:14px}
+.room{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--l);font-size:14px}
+.room:first-of-type{border-top:0}
+.room span:last-child{color:var(--o);font-weight:700;white-space:nowrap}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--l);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar .in{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.bar .t{font-size:12px;color:var(--g)}
+.bar .v{font-size:24px;font-weight:800;color:var(--o)}
+.bar .m{text-align:right;font-size:12px;color:var(--g)}
+.bar .m b{display:block;font-size:15px;color:var(--k)}
+footer{font-size:12px;color:var(--g);padding:6px 0 24px}
+footer a{color:var(--k)}
+</style>
+<div class="w">
+<header>
+  <span class="tag">VISIONARY GROUP</span>
+  <h1>个人所得税计算器</h1>
+  <p class="sub">Malaysia resident employee · YA 2026（2026 年收入，2027 年申报）</p>
+</header>
+
+<div class="card">
+  <h2><span class="n">1</span>收入 Income</h2>
+  <div class="f"><label for="sal">每月薪水<small>Gross monthly salary</small></label><input id="sal" type="number" inputmode="decimal" placeholder="例如 8000"></div>
+  <div class="f"><label for="mon">领薪月数<small>全年没换工作就是 12</small></label><input id="mon" type="number" inputmode="numeric" value="12"></div>
+  <div class="f"><label for="bonus">年终花红 / 佣金 / 其他<small>Bonus, commission, allowance（全年总数）</small></label><input id="bonus" type="number" inputmode="decimal" placeholder="0"></div>
+  <div class="f"><label for="pcb">已缴 PCB（选填）<small>薪水单上每月扣的税，全年总数</small></label><input id="pcb" type="number" inputmode="decimal" placeholder="0"></div>
+</div>
+
+<div class="card">
+  <h2><span class="n">2</span>被公司扣掉的 EPF / SOCSO</h2>
+  <div class="f"><label for="epfr">员工 EPF 比率 %<small>一般 11%，有些人选 9% 或 0</small></label><input id="epfr" type="number" inputmode="decimal" value="11"></div>
+  <div class="f"><label>EPF 全年实际被扣</label><span class="auto" id="epfAct">RM 0</span></div>
+  <div class="f"><label>SOCSO + EIS 全年被扣（估算）<small>SOCSO 0.5% + EIS 0.2%，薪水上限 RM6,000</small></label><span class="auto" id="socAct">RM 0</span></div>
+  <div class="f"><label for="socon">我有被扣 SOCSO / EIS<small>公务员、60 岁以上等可能没有</small></label><input id="socon" type="checkbox" checked></div>
+  <div class="warn" id="epfWarn">EPF 和 SOCSO 不是直接从收入扣掉，而是变成「税务扣除」，而且有上限：EPF 最多 RM4,000，SOCSO/EIS 最多 RM350。</div>
+</div>
+
+<div class="card">
+  <h2><span class="n">3</span>其他能扣的 Tax Reliefs</h2>
+  <div class="f"><label for="life">人寿保险 / Family Takaful<small>上限 RM3,000（自己、配偶、子女）</small></label><input id="life" type="number" inputmode="decimal" placeholder="0" data-max="3000"></div>
+  <div class="f"><label for="medins">医药 / 教育保险<small>Medical &amp; education insurance，上限 RM4,000</small></label><input id="medins" type="number" inputmode="decimal" placeholder="0" data-max="4000"></div>
+  <div class="f"><label for="prs">PRS / Deferred annuity<small>上限 RM3,000</small></label><input id="prs" type="number" inputmode="decimal" placeholder="0" data-max="3000"></div>
+  <div class="f"><label for="life2">Lifestyle<small>手机、电脑、书、网络费、技能课程，上限 RM2,500</small></label><input id="life2" type="number" inputmode="decimal" placeholder="0" data-max="2500"></div>
+  <div class="f"><label for="sport">运动 Sports<small>健身房、器材、比赛，上限 RM1,000</small></label><input id="sport" type="number" inputmode="decimal" placeholder="0" data-max="1000"></div>
+  <div class="f"><label for="tour">本地旅游门票<small>景点、文化活动入场费，上限 RM1,000</small></label><input id="tour" type="number" inputmode="decimal" placeholder="0" data-max="1000"></div>
+  <div class="f"><label for="med">医疗费<small>严重疾病、生育治疗、疫苗、牙科（子项有各自上限），总上限 RM10,000</small></label><input id="med" type="number" inputmode="decimal" placeholder="0" data-max="10000"></div>
+  <div class="f"><label for="chk">身体检查 / 心理咨询<small>上限 RM1,000</small></label><input id="chk" type="number" inputmode="decimal" placeholder="0" data-max="1000"></div>
+  <div class="f"><label for="par">父母 / 祖父母医药费<small>需要医生证明，上限 RM8,000</small></label><input id="par" type="number" inputmode="decimal" placeholder="0" data-max="8000"></div>
+  <div class="f"><label for="edu">自己进修学费<small>上限 RM7,000</small></label><input id="edu" type="number" inputmode="decimal" placeholder="0" data-max="7000"></div>
+  <div class="f"><label for="sspn">SSPN 净储蓄<small>存入减提取，上限 RM8,000</small></label><input id="sspn" type="number" inputmode="decimal" placeholder="0" data-max="8000"></div>
+  <div class="f"><label for="cc">托儿费 / Kindergarten<small>12 岁以下，只能一位家长申请，上限 RM3,000</small></label><input id="cc" type="number" inputmode="decimal" placeholder="0" data-max="3000"></div>
+  <div class="f"><label for="spouse">配偶 RM4,000<small>配偶没有收入（或联合评税）</small></label><input id="spouse" type="checkbox"></div>
+  <div class="f"><label for="k18">18 岁以下孩子数量<small>每个 RM2,000</small></label><input id="k18" type="number" inputmode="numeric" placeholder="0"></div>
+  <div class="f"><label for="k18p">18 岁以上读 diploma / 学位的孩子<small>每个 RM8,000</small></label><input id="k18p" type="number" inputmode="numeric" placeholder="0"></div>
+  <div class="f"><label for="home">首间房贷利息<small>2025-2027 签 SPA，≤RM500k 扣 RM7,000；RM500k-750k 扣 RM5,000</small></label>
+    <select id="home"><option value="0">没有</option><option value="7000">RM7,000</option><option value="5000">RM5,000</option></select></div>
+  <div class="f"><label for="zak">Zakat / Fitrah（选填）<small>这是直接扣税额（rebate），不是扣收入</small></label><input id="zak" type="number" inputmode="decimal" placeholder="0"></div>
+  <p class="hint">自己的 RM9,000 个人扣除是自动加的。以上的金额请填「全年实际花费」，超过上限的部分系统会自动截断。</p>
+</div>
+
+<div class="big">
+  <div class="lb">全年应缴所得税 TAX PAYABLE</div>
+  <div class="num" id="rTax">RM 0</div>
+  <div class="row">
+    <div>每月约<b id="rMon">RM 0</b></div>
+    <div>实际税率<b id="rEff">0%</b></div>
+    <div>最高税级<b id="rMar">0%</b></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="n">4</span>计算过程</h2>
+  <table id="steps"></table>
+  <details style="margin-top:12px"><summary>每一级税怎么算</summary><table id="brk" style="margin-top:8px"></table></details>
+  <div class="warn" id="saved"></div>
+</div>
+
+<div class="card" id="roomCard">
+  <h2><span class="n">5</span>还有空间的扣除 Room left</h2>
+  <div id="rooms"></div>
+  <p class="hint">每一项是「单独把它用满」能再省多少税，不能直接相加。</p>
+</div>
+
+<footer>
+  估算工具，只供参考，不是报税意见。最终以 LHDN MyTax 的申报为准。<br>
+  税率：LHDN 居民个人税率表（YA 2023 起，Budget 2026 没有改动）。扣除项目：LHDN YA 2026 relief 清单。SOCSO 和 EIS 用 0.5% 和 0.2% 估算，实际以薪水单为准。<br>
+  Budget 2027 提案的 RM12,000 个人扣除和新税率属于 YA 2027，尚未套用在这里。
+</footer>
+</div>
+
+<div class="bar"><div class="in">
+  <div><div class="t">应缴税 Tax payable</div><div class="v" id="bTax">RM 0</div></div>
+  <div class="m"><span id="bLbl">应税收入 Chargeable</span><b id="bCi">RM 0</b></div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const BR=[[5000,0],[20000,.01],[35000,.03],[50000,.06],[70000,.11],[100000,.19],[400000,.25],[600000,.26],[2000000,.28],[Infinity,.30]];
+function taxOn(ci){let t=0,prev=0;const rows=[];for(const [cap,r] of BR){if(ci>prev){const s=Math.min(ci,cap)-prev;t+=s*r;rows.push({from:prev,to:cap,r,s,t:s*r});}prev=cap;}return{t,rows};}
+function num(id,max){let v=parseFloat($(id).value);if(!(v>0))v=0;return max!=null?Math.min(v,max):v;}
+const rm=n=>{const x=Math.round(n*100)/100;return "RM "+x.toLocaleString("en-US",{minimumFractionDigits:Number.isInteger(x)?0:2,maximumFractionDigits:2});};
+const rm0=n=>"RM "+Math.round(n).toLocaleString("en-US");
+const ITEMS=[["life","人寿保险"],["medins","医药 / 教育保险"],["prs","PRS"],["life2","Lifestyle"],["sport","运动 Sports"],["tour","本地旅游"],["chk","身体检查"],["med","医疗费"],["edu","自己进修"],["par","父母医药费"],["sspn","SSPN"],["cc","托儿费"]];
+
+function calc(){
+  const sal=num("sal"),mon=Math.min(Math.max(num("mon"),0),12)||0,bonus=num("bonus");
+  const gross=sal*mon+bonus;
+  const epfAct=gross*Math.min(num("epfr"),30)/100;
+  const socAct=$("socon").checked?Math.min(sal,6000)*0.007*mon:0;
+  $("epfAct").textContent=rm0(epfAct);
+  $("socAct").textContent=rm0(socAct);
+  const epfR=Math.min(epfAct,4000), socR=Math.min(socAct,350);
+  $("epfWarn").innerHTML=epfAct>4000
+    ?"EPF 实际被扣 <b>"+rm0(epfAct)+"</b>，但只能扣税 <b>RM4,000</b>，多出来的 "+rm0(epfAct-4000)+" 不能再拿来扣税。"
+    :"EPF 和 SOCSO 不是直接从收入扣掉，而是变成「税务扣除」，而且有上限：EPF 最多 RM4,000，SOCSO/EIS 最多 RM350。";
+  const sel={};
+  let other=0;
+  for(const [id] of ITEMS){const mx=+$(id).dataset.max;sel[id]=num(id,mx);other+=sel[id];}
+  const fam=($("spouse").checked?4000:0)+Math.floor(num("k18"))*2000+Math.floor(num("k18p"))*8000;
+  const home=+$("home").value;
+  const selfR=gross>0?9000:0;
+  const rel=selfR+epfR+socR+other+fam+home;
+  const ci=Math.max(0,gross-rel);
+  const T=taxOn(ci);
+  const reb=(ci>0&&ci<=35000)?400:0;
+  const afterReb=Math.max(0,T.t-reb);
+  const zak=Math.min(num("zak"),afterReb);
+  const net=Math.max(0,afterReb-zak);
+  const pcb=num("pcb");
+  const mar=ci>0?(T.rows[T.rows.length-1].r):0;
+  const noRel=taxOn(gross).t;
+
+  $("rTax").textContent=rm(net);
+  $("bTax").textContent=rm(net);
+  $("bCi").textContent=rm0(ci);
+  $("rMon").textContent=rm(net/12);
+  $("rEff").textContent=(gross>0?(net/gross*100):0).toFixed(1)+"%";
+  $("rMar").textContent=Math.round(mar*100)+"%";
+
+  const rowsH=[];
+  const R=(a,b,c)=>rowsH.push("<tr"+(c?" class='"+c+"'":"")+"><td>"+a+"</td><td>"+b+"</td></tr>");
+  R("全年收入 Gross income",rm0(gross));
+  R("− 个人扣除 Self",rm0(selfR));
+  R("− EPF（实扣 "+rm0(epfAct)+"，上限 RM4,000）",rm0(epfR),"sub-r");
+  R("− SOCSO / EIS（上限 RM350）",rm0(socR),"sub-r");
+  if(other>0)R("− 保险及其他扣除",rm0(other),"sub-r");
+  if(fam>0)R("− 配偶 / 孩子",rm0(fam),"sub-r");
+  if(home>0)R("− 房贷利息",rm0(home),"sub-r");
+  R("扣除合计 Total reliefs",rm0(rel));
+  R("应税收入 Chargeable income",rm0(ci),"tot");
+  R("税额（按税级）",rm(T.t));
+  if(reb>0)R("− Rebate（应税收入 ≤ RM35,000）",rm(reb),"sub-r");
+  if(zak>0)R("− Zakat / Fitrah",rm(zak),"sub-r");
+  R("应缴所得税",rm(net),"tot org");
+  if(pcb>0){const d=net-pcb;R("已缴 PCB",rm(pcb));R(d>=0?"需要补缴":"预计退税",rm(Math.abs(d)),"tot");}
+  $("steps").innerHTML=rowsH.join("");
+
+  $("brk").innerHTML=T.rows.length?T.rows.map(x=>"<tr><td>"+rm0(x.from)+" – "+(x.to===Infinity?"以上":rm0(x.to))+" · "+Math.round(x.r*100)+"%</td><td>"+rm(x.t)+"</td></tr>").join(""):"<tr><td>应税收入 0，不用缴税</td><td></td></tr>";
+
+  const saved=noRel-net;
+  $("saved").innerHTML=gross>0?("如果没有任何扣除，税额是 <b>"+rm(noRel)+"</b>。现在这些扣除帮你省了 <b>"+rm(saved)+"</b>。"+(mar>0?" 你最高的税级是 "+Math.round(mar*100)+"%，所以每多扣 RM1,000，大约再省 RM"+Math.round(mar*1000)+"。":"")):"先输入薪水，再看结果。";
+
+  // room left
+  const rooms=[];
+  if(ci>0){
+    for(const [id,name] of ITEMS){
+      const mx=+$(id).dataset.max, room=mx-sel[id];
+      if(room>0){const s=T.t-taxOn(Math.max(0,ci-room)).t;
+        // ignore rebate cliff for simplicity
+        if(s>0.5)rooms.push({name,room,s});}
+    }
+    if(epfAct<4000&&epfAct>=0){const room=4000-epfR;const s=T.t-taxOn(Math.max(0,ci-room)).t;if(s>0.5)rooms.push({name:"EPF（自愿多存 / i-Saraan）",room,s});}
+  }
+  rooms.sort((a,b)=>b.s-a.s);
+  $("rooms").innerHTML=rooms.length?rooms.slice(0,6).map(r=>"<div class='room'><span>"+r.name+"<br><small style='color:#6b6b6b'>还可以扣 "+rm0(r.room)+"</small></span><span>省 "+rm0(r.s)+"</span></div>").join(""):"<div class='hint'>"+(ci>0?"主要项目都用满了。":"先输入薪水，才会显示还有哪些空间。")+"</div>";
+}
+document.addEventListener("input",calc);document.addEventListener("change",calc);calc();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
